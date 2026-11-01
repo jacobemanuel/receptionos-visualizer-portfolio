@@ -1,14 +1,16 @@
 # receptionOS Visualizer
 
-An XR app that puts a patient's face scan, jaw scans and CBCT into one aligned 3D scene at true scale, to explore by hand on the headset: grab any part, see through layers or cut them open, correct the colour and measure on the scan surface. Everything runs on the device. I built it for [receptionOS](https://receptionos.com/) as a SwiftUI and Unity hybrid.
+An XR app for dental clinics that puts a patient's face scan, jaw scans and CBCT into one aligned 3D scene at true scale, to explore by hand on the headset: grab any part, see through layers or cut them open, correct the colour and measure on the scan surface. Everything runs on the device. I built it for [receptionOS](https://receptionos.com/) as a SwiftUI and Unity hybrid.
+
+[See this project on majewski.studio](https://majewski.studio/#p2)
 
 `visionOS` · `SwiftUI` · `Unity 6` · `C#` · `URP` · `Metal` · `IL2CPP` · `arm64`
 
 | My role | Platform | Delivered | Public scope |
 |---|---|---|---|
-| End-to-end product architecture, native integration, Unity runtime, rendering, spatial tools and release stabilization | Apple Vision Pro | `2.1.5 / Build 155`, accepted on physical hardware | Architecture, engineering decisions and recordings from the device (the app's source stays with receptionOS) |
+| End-to-end product architecture, native integration, Unity runtime, rendering, spatial tools and release stabilization | Apple Vision Pro | `2.1.5 / Build 155`, accepted on physical hardware | Architecture, engineering decisions, recordings from the device and a code sample (the app's source stays with receptionOS) |
 
-![A hand holds a see-through window at the lips of a face scan on the headset, opens it onto the jaw and teeth from the CBCT and pulls it on past the jaw until the face is gone](media/face-window-long.gif)
+[![A hand holds a see-through window at the lips of a face scan on the headset, opens it onto the jaw and teeth from the CBCT and pulls it on past the jaw until the face is gone](media/face-window-long.gif)](https://majewski.studio/assets/work/visualizer-face5.mp4)
 
 *A see-through window from the face scan into the CBCT, pulled past the jaw, on the headset.*
 
@@ -16,7 +18,7 @@ An XR app that puts a patient's face scan, jaw scans and CBCT into one aligned 3
 
 - **The problem.** receptionOS had a patient's face scan, jaw scans and CBCT, and a headset, but no way to see them together in 3D, work with them by hand or measure across them.
 - **My part.** I took the app on my own from an early proof of concept to the release delivered to receptionOS: the architecture, the native SwiftUI shell, the Unity runtime, rendering, the spatial tools and the release work.
-- **The result.** Version 2.1.5, build 155, was accepted on the physical headset. Up to 10 scans with up to 3 million triangles each load into one aligned scene that keeps the patient's real proportions. Any part can be grabbed and turned by hand, layers can be made see-through or cut with a clipping plane, the face texture is mapped to look photorealistic, without the scanner's colour casts, and a ruler measures on the scan surface. Patient sessions are kept in a database on the headset, and nothing needs the internet.
+- **The result.** Version 2.1.5, Build 155, was accepted on the physical headset. Up to 10 scans with up to 3 million triangles each load into one aligned scene that keeps the patient's real proportions. Any part can be grabbed and turned by hand, layers can be made see-through or cut open with a clipping plane, the face texture is mapped to look photorealistic, without the scanner's colour casts, and a ruler measures on the scan surface. Patient sessions are kept in a database on the headset, and nothing needs the internet.
 - **The evidence.** The screenshots and recordings on this page come from the headset, and [a code sample from the app](code/scene-lifecycle) has seven tests that run in CI. The app's source stays private with receptionOS.
 
 ## What shipped
@@ -154,7 +156,7 @@ When an XR app is used in a study, scene state, coordinate scale, rendering base
 
 ## Code sample
 
-The scene-lifecycle reducer from the Build 151 fix is in [`code/scene-lifecycle`](code/scene-lifecycle): a small Swift package with seven tests and the example of how the app plugs it into Unity. It keeps the app's single Unity runtime from pausing when focus moves between the native windows. The tests run on GitHub's macOS machines on every change:
+The scene-lifecycle reducer from the Build 151 fix is in [`code/scene-lifecycle`](code/scene-lifecycle): a small Swift package with seven tests and the example of how the app plugs it into Unity. It keeps the app's single Unity runtime from pausing when focus moves between the native windows. The tests run on GitHub's macOS machines on every change.
 
 [![scene-lifecycle tests](https://github.com/jacobemanuel/receptionos-visualizer-portfolio/actions/workflows/scene-lifecycle.yml/badge.svg)](https://github.com/jacobemanuel/receptionos-visualizer-portfolio/actions/workflows/scene-lifecycle.yml)
 
