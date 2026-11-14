@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it as below."
+title: "receptionOS Visualizer: an XR app for dental clinics on Apple Vision Pro"
+abstract: >-
+  receptionOS Visualizer puts a patient's face scan, jaw scans and CBCT into one
+  aligned 3D scene at true scale on Apple Vision Pro, to explore by hand on the
+  headset: grab any part, see through layers or cut them open, correct the colour
+  and measure on the scan surface. Everything runs on the device. It is a SwiftUI
+  and Unity hybrid built for receptionOS. This repository documents its
+  architecture and engineering decisions and holds recordings from the headset and
+  a code sample with tests; the app's source stays with receptionOS.
+type: software
+authors:
+  - family-names: Majewski
+    given-names: Jakub
+    website: "https://majewski.studio"
+repository-code: "https://github.com/jacobemanuel/receptionos-visualizer-portfolio"
+keywords:
+  - spatial computing
+  - Apple Vision Pro
+  - visionOS
+  - 3D visualization
+  - dental imaging
+  - SwiftUI
+  - Unity
+  - Metal
