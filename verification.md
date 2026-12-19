@@ -21,12 +21,18 @@ The prepared demonstration has 36 meshes. Two face captures, two colour arches a
 
 | Replay | Failure condition | Observation |
 | --- | --- | --- |
-| Direct contact | A contact test in Move parts returns a tooth as the movement target. | 8 points × 256 combinations of visible groups. Each result was a visible part or no hit. |
-| Return | A rotated and enlarged tooth fails to settle at its matching seat. | All 30 regained their original orientation, position and scale after a 1.72× enlargement. |
+| Direct contact | A contact in Move parts selects an individual tooth or a row. | 8 points × 256 visibility settings. No unintended tooth or row selections. Misses were allowed. |
+| Return | A rotated and enlarged tooth fails to settle at its matching seat. | All 30 regained their original orientation, position and scale after a 1.72× enlargement and release 42 mm from the seat. |
 | Independent movement | Changing the target moves another visible scan, or a hidden face follows a group drag. | The tested sequences passed from all four starting views. |
 | Second hand | A partial pinch takes control or releasing the second hand moves a stationary first grip. | Synthetic input sequences passed at 60, 90 and 120 samples per second with either hand starting. |
 
 The full project run covered 144 Unity Edit Mode tests and 34 Play Mode tests. These include import, rendering, session state and tools. The public [Swift packages](code) are separate, runnable examples. They reproduce specific logic without distributing the demonstration meshes or the client application.
+
+## Checking the window boundary
+
+The public [cross-section test](code/cross-section) runs the application’s [clipping block](code/cross-section/Window.hlsl) with synthetic inputs. It includes the rectangle’s corners, points just outside it, the two sides of the plane and a rotated window. All 12 checks passed on the CPU.
+
+As a negative control I disabled the rectangle condition in a temporary copy. Three checks failed, one outside each extent and one after rotation. The check covers the discard decision. It does not test GPU compilation or stereo rendering.
 
 ## Limits
 

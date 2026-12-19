@@ -6,7 +6,8 @@ abstract: >-
   intraoral scans and jaw surfaces reconstructed from cone-beam CT. It
   explains how the application selects overlapping surfaces, maintains
   a moving reference frame for removable teeth in a prepared case, and
-  renders a bounded cross-section. Three Swift examples cover relative
+  renders a bounded cross-section. A C++ test exercises the HLSL clipping
+  logic on the CPU. Three Swift examples cover relative
   transforms, reversible layer selection and window lifecycle events.
 type: software
 authors:
