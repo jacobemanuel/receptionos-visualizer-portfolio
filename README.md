@@ -4,19 +4,17 @@
 
 I built this Apple Vision Pro app for [receptionOS](https://receptionos.com/) so a dentist could start with a patient’s smile and look through the cheek to see where the teeth sit in the jaw. The app brings face scans, colour scans of the teeth and gums, and surfaces reconstructed from cone-beam CT (CBCT) into one scene. Everything runs on the headset, including import and rendering.
 
-[![I turn a colour scan above the desk, scale the jaw with both hands, lift a row of teeth and open a window in the face.](media/study.webp)](media/visualizer-2.2.mp4)
+![Two views of the same case coming together. The left shows the intraoral scans meeting the jaws. The right shows how the face fits over them.](media/registration.webp)
 
-*Recorded on Apple Vision Pro. The prepared case in version 2.2 has 30 individually movable teeth.* [Watch the 10-second film](media/visualizer-2.2.mp4) · [Run the examples](#swift-examples)
+*One case on Apple Vision Pro. On the left, the colour scans meet the jaws. On the right, the face settles over the same anatomy.*
+
+[See the cross-section, reassembly and both measurements](https://majewski.studio/#p2) · [Run the Swift examples](#swift-examples)
 
 ## What should follow your hand?
 
 At the front of the mouth, one pinch can land on several overlapping surfaces. The face scan may already include a smile. The colour scan includes the crowns. The reconstruction underneath has individual teeth with roots. Picking the nearest surface alone can give you the wrong object.
 
 I made the action depend on what the person is trying to move. In **Move parts**, touching a seated crown moves its jaw. The teeth go with it. If two scans overlap, I can choose just one surface and keep the others still. In **Take out teeth**, the same pinch can lift one tooth or the entire row. I can leave a loose tooth on the desk and keep working on the jaw.
-
-| A front tooth with the face still visible | Placing the ruler on the scan |
-| --- | --- |
-| ![A hand lifts one incisor out of an open smile.](media/incisor.webp) | ![The ruler follows two fingertips across a colour scan.](media/ruler.webp) |
 
 ## Putting a tooth back after moving the jaw
 
@@ -43,7 +41,7 @@ I used SwiftUI for the local case library, Files picker and tool windows. A nati
 | Can a pinch in Move parts select an individual tooth? | Query eight contact points for each of 256 layer combinations. | No individual tooth targets in 2,048 queries. |
 | Can an enlarged tooth recover its seated pose? | Remove, rotate, enlarge and return each prepared tooth in Unity. | All 30 returned to their matching seats. |
 
-These are engineering checks on one case. The recordings show the interaction on the headset. The automated replays do not measure hand-tracking accuracy, clinical accuracy or time saved in a practice. [Test setup and limits](verification.md)
+These are engineering checks on one case. The side-by-side recording shows the same case with different layers visible. The automated replays do not measure hand-tracking accuracy, clinical accuracy or time saved in a practice. [Test setup and limits](verification.md)
 
 ## Swift examples
 
