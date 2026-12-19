@@ -1,0 +1,24 @@
+name: layer review tests
+
+on:
+  push:
+    paths:
+      - 'code/layer-review/**'
+      - '.github/workflows/layer-review.yml'
+  pull_request:
+    paths:
+      - 'code/layer-review/**'
+      - '.github/workflows/layer-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check reversible visibility
+        working-directory: code/layer-review
+        run: swift test

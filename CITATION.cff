@@ -1,14 +1,13 @@
 cff-version: 1.2.0
-message: "If you refer to this work, please cite it as below."
-title: "receptionOS Visualizer: an XR app for dental clinics on Apple Vision Pro"
+message: "If you use these examples, please cite this repository."
+title: "receptionOS Visualizer: dental scan interaction on Apple Vision Pro"
 abstract: >-
-  receptionOS Visualizer puts a patient's face scan, jaw scans and CBCT into one
-  aligned 3D scene at true scale on Apple Vision Pro, to explore by hand on the
-  headset: grab any part, see through layers or cut them open, correct the colour
-  and measure on the scan surface. Everything runs on the device. It is a SwiftUI
-  and Unity hybrid built for receptionOS. This repository documents its
-  architecture and engineering decisions and holds recordings from the headset and
-  a code sample with tests; the app's source stays with receptionOS.
+  This case study describes a standalone viewer for aligned face scans,
+  intraoral scans and jaw surfaces reconstructed from cone-beam CT. It
+  explains how the application selects overlapping surfaces, maintains
+  a moving reference frame for removable teeth in a prepared case, and
+  renders a bounded cross-section. Three Swift examples cover relative
+  transforms, reversible layer selection and window lifecycle events.
 type: software
 authors:
   - family-names: Majewski

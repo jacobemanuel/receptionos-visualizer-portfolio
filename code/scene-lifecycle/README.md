@@ -1,31 +1,25 @@
-# Scene lifecycle for one Unity runtime and several windows
+# One Unity scene across several visionOS windows
 
-[![scene-lifecycle tests](https://github.com/jacobemanuel/receptionos-visualizer-portfolio/actions/workflows/scene-lifecycle.yml/badge.svg)](https://github.com/jacobemanuel/receptionos-visualizer-portfolio/actions/workflows/scene-lifecycle.yml)
+<!-- Audience: external -->
 
-A small piece of receptionOS Visualizer, the fix for the Build 151 lifecycle race, taken out of the app with its tests. Names are neutral and the rest of the app stays private.
+In [receptionOS Visualizer](../../README.md), a dentist can open the model list and adjust the appearance of a scan while looking at the same 3D scene. The renderer needs to keep running as focus moves between those windows.
 
-## The problem
+UIKit reports lifecycle events for each window. Unity expects one sequence for the app. If the library window resigns before the appearance window becomes active, forwarding both events directly can briefly pause the scene.
 
-The app runs one Unity runtime behind several native visionOS windows. UIKit reports lifecycle callbacks per window, while Unity only knows one state for the whole app. Passed straight through, moving focus from one window to another looks to Unity like the app going inactive, so it pauses for a moment. When the app really goes to the background, the windows report in no fixed order, sometimes background before resign.
+## How I combine the events
 
-## What the reducer does
+The [reducer](Sources/SceneLifecycle/SceneLifecycleReducer.swift) tracks connected, foreground and active windows. A transition towards the foreground takes effect immediately. In the other direction it waits 100 ms. If another window takes focus in that interval, the scene stays active.
 
-- It keeps the sets of connected, foreground and active windows and derives one phase for the whole app: background, foreground inactive or foreground active.
-- A step up goes to Unity at once. A step down waits 100 ms. If another window becomes active in that time, it was a focus change and Unity hears nothing.
-- After the wait it forwards the steps in a fixed order, resign before background, whatever order UIKit used.
-- Each wait has a generation number, so a late timer from an older change can't act on a newer state.
+When the app enters the background, the reducer sends the events to Unity in the order it expects, even when the windows report them in a different order. A generation number prevents an old timer from applying to the current state.
 
-It is a plain value type on Foundation only, so all of this is covered by unit tests without a headset.
-
-## Files
-
-- `Package.swift`: the package, for macOS, iOS and visionOS.
-- `Sources/SceneLifecycle/SceneLifecycleReducer.swift`: the reducer.
-- `Tests/SceneLifecycleTests/`: seven tests, from the first window coming up to a stale timer.
-- `Example/AggregatingUnitySceneDelegate.swift`: how the app plugs it in. A subclass of the `UnitySwiftUISceneDelegate` that Unity generates decides which callbacks reach Unity and when. It needs the Unity export, so it is not part of the package build.
+[The integration example](Example/AggregatingUnitySceneDelegate.swift) connects the reducer to Unity’s generated scene delegate. Only that example needs a Unity export. The Swift package uses Foundation and runs on its own.
 
 ## Run the tests
 
-```bash
-swift test
+From the repository root, run
+
+```sh
+swift test --package-path code/scene-lifecycle
 ```
+
+[![Scene lifecycle tests](https://github.com/jacobemanuel/receptionos-visualizer-portfolio/actions/workflows/scene-lifecycle.yml/badge.svg)](https://github.com/jacobemanuel/receptionos-visualizer-portfolio/actions/workflows/scene-lifecycle.yml)

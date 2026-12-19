@@ -1,0 +1,21 @@
+name: Tooth return
+on:
+  push:
+    paths:
+      - 'code/tooth-return/**'
+      - '.github/workflows/tooth-return.yml'
+  pull_request:
+    paths:
+      - 'code/tooth-return/**'
+      - '.github/workflows/tooth-return.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check socket transforms
+        working-directory: code/tooth-return
+        run: swift test
