@@ -8,7 +8,9 @@ A plane cut across the entire face would hide the cheek on one side of the plane
 
 [Window.hlsl](Window.hlsl) contains the clipping block from the Unity fragment shader. Only indentation changed. The host shader supplies the fragment position and window axes in world space, along with two half extents. Projecting the position onto the right and up axes gives coordinates within the window. Only points inside its rectangle reach the depth test.
 
-## Run the check
+The [Metal experiment](precision.md) tests how the choice of coordinate origin affects the cut when the position is rounded to half precision. You can check the [GPU results](results.csv) on the CPU with Python.
+
+## Run the C++ check
 
 From this directory, with a C++17 compiler on macOS or Linux, run
 
@@ -28,4 +30,4 @@ Expected output is `12 checks, 0 failures`.
 
 The window has half extents (2, 1). The tests also turn it 90° about the Y axis. After rotation, X determines the depth. The last three checks catch code that assumes a fixed world axis.
 
-The test covers the geometric decision. It does not run the Unity renderer, compile a GPU shader or measure headset performance.
+This C++ test only checks geometry. The [Swift runner](Precision.swift) compiles the clipping block for a separate offscreen Metal pass.

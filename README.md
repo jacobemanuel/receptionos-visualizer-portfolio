@@ -2,37 +2,44 @@
 
 <!-- Audience: external -->
 
-I built this Apple Vision Pro app for [receptionOS](https://receptionos.com/) so dentists can review a case and explain it to a patient. A small window through the face scan reveals the roots and jaw underneath. The surrounding face stays visible.
+I built a dental scan viewer for [receptionOS](https://receptionos.com/) on Apple Vision Pro. A dentist can show a patient their own smile, then slide a window over one tooth to reveal its roots and the bone around them.
 
-I wrote the visionOS interface in SwiftUI and the 3D viewer in Unity and C#. The app imports and renders the scans locally. The main engineering problem was keeping the scans aligned while letting a user take the model apart, measure it and put it back together.
+I wrote the visionOS interface in SwiftUI and the 3D viewer in Unity and C#. The app reads the alignment stored in the scan files and combines the face, colour scans of both dental arches and jaw surfaces reconstructed from cone-beam CT. Import and rendering run locally on the headset.
 
-[Shader code and 12 checks](code/cross-section) · [Swift examples](#swift-examples) · [Verification](#verification)
+[Metal experiment](code/cross-section/precision.md) · [Swift examples](#swift-examples) · [Verification](#verification)
 
-![The intraoral scans meet the jaws on the left. The face settles over the same anatomy on the right.](media/registration.webp)
+<p align="center">
+  <img src="media/registration.webp" alt="The colour arches settle over the jaws on the left. The face scan lines up with the same teeth on the right."><br>
+  <em>Two views of the same case, recorded on Apple Vision Pro.</em>
+</p>
 
-*The same case with two sets of layers visible. Recorded on Apple Vision Pro.*
+## A window through the face
 
-[Scan layers and cross-section](#from-scanner-coordinates-to-the-headset) · [Measurements](#measuring-a-scan-at-any-display-scale) · [Reassembly](#returning-parts-to-a-moving-jaw)
+A single clipping plane would hide an entire side of the face. I wanted to expose the roots of a few teeth and leave the rest of the smile visible.
 
-## From scanner coordinates to the headset
+I project each fragment onto the window’s horizontal and vertical axes. Outside the rectangle the face stays visible. Inside it, the sign of the distance to the plane determines which fragments to discard. The dentist can move the window without rebuilding the mesh.
 
-The original case came as eight meshes with 2,713,727 triangles. The intraoral scans capture the exposed surfaces of the teeth and gums in colour. The jaw surfaces come from cone-beam CT (CBCT). The face scan shows how much of each tooth is visible in the smile.
+<p align="center">
+  <a href="https://majewski.studio/assets/work/visualizer-layers.mp4"><img src="media/layers.webp" alt="The colour scans separate from the jaws. A rectangular window moves through the face to reveal the teeth and bone."></a><br>
+  <a href="media/visualizer-layers.mp4">Scan layers and cross-section · MP4 · 35.7 s</a>
+</p>
 
-I read the alignment transforms supplied with the scans and keep them separate from the position and scale of the model in the room. When the source files lack alignment data, the viewer flags the placement as unverified.
+### Does it matter where the window is in the room?
 
-[![Taking the colour scans apart, exposing the roots and moving a cross-section through the face.](media/layers.webp)](https://majewski.studio/assets/work/visualizer-layers.mp4)
+Moving a point and the window together should leave the point on the same side of the cut. I tested what happens when I reduce the precision of the position passed to the shader. With 16-bit coordinates, the result depends on whether I subtract the window centre before or after rounding.
 
-[Scan layers and cross-section · MP4 · 35.7 s](media/visualizer-layers.mp4)
+| Position sent to the clipping block | Wrong decisions out of 460,800 |
+| --- | ---: |
+| Keep the world position at 32 bits per coordinate, as in the viewer | 0 |
+| Round the world position to 16 bits | 27,264 |
+| Subtract the window centre first, then round the offset to 16 bits | 0 |
 
-SwiftUI manages file selection, the case library and tool windows. A native bridge passes commands to a single Unity scene. Unity renders the meshes on Metal using the Universal Render Pipeline.
+I ran the same [clipping block](code/cross-section/Window.hlsl) on an Apple M3 Pro GPU with synthetic points on both sides of each boundary. A separate Python implementation reproduced the GPU’s decision at every point. I deliberately sampled near the boundaries, so the counts apply only to this test grid.
 
-I estimate exposure from up to 16,384 samples per face texture. A GPU pass adjusts local contrast and highlights at full resolution. The original texture remains available for comparison.
+[Run the experiment](code/cross-section/precision.md) · [Metal runner](code/cross-section/Precision.swift) · [Results](code/cross-section/results.csv) · [CPU check](code/cross-section/verify.py)
 
-### The cross-section shader
-
-A plane alone would cut across the entire face. I project the fragment onto the window's right and up axes first. Only fragments inside the rectangle reach the depth test, so the dentist can move the window without rebuilding the mesh.
-
-This is the clipping block from the Unity fragment shader.
+<details>
+<summary>Clipping code from the Unity fragment shader</summary>
 
 ```hlsl
 if (_ClipEnabled > 0.5 && length(_ClippingPlaneNorm.xyz) > 0.1)
@@ -48,63 +55,67 @@ if (_ClipEnabled > 0.5 && length(_ClippingPlaneNorm.xyz) > 0.1)
 }
 ```
 
-[Run the test](code/cross-section) · [HLSL source](code/cross-section/Window.hlsl) · [C++ harness](code/cross-section/check.cpp)
+The [C++ test](code/cross-section) includes this block directly. Its 12 checks cover the corners, the depth plane, a rotated window and points just outside the edges.
 
-The harness includes the same block and checks 12 cases on the CPU. For example, a point at the corner on the cut side disappears. Move it 0.001 units beyond the right edge and it stays visible. The test also turns the window 90° to catch a depth calculation tied to the wrong axis.
+</details>
 
-## Measuring a scan at any display scale
+## From scanner coordinates to millimetres
 
-The ruler needs to report the same distance when the dentist enlarges the model. I use a bounding volume hierarchy to find the surface under each endpoint, then remove the display scale when converting the distance to millimetres. The endpoints can lie on different surfaces of the same aligned case.
+SwiftUI manages the case library and tool windows. A native bridge passes commands to a single Unity scene running on Metal. [This example](code/scene-lifecycle) shows how I keep the scene running when one window closes before the next opens.
 
-[![The ruler first follows the colour scan of the arch, then the CBCT reconstruction.](media/distances.webp)](https://majewski.studio/assets/work/visualizer-distances.mp4)
+The original export contained eight meshes with 2,713,727 triangles. I keep the transforms supplied by the scanner separate from the transform used to place and enlarge the model in the room. If the files lack alignment data, the viewer marks the alignment as unverified.
 
-[Intraoral and CBCT measurements · MP4 · 7.9 s](media/visualizer-distances.mp4)
+If I double the size of the model, the two ends of the ruler move twice as far apart in the room. To get the original distance in millimetres, I divide by the shared display scale. With snapping on, I use a bounding volume hierarchy to find the closest point on the scan surface for each endpoint.
 
-## Selecting overlapping surfaces
+<p align="center">
+  <a href="https://majewski.studio/assets/work/visualizer-distances.mp4"><img src="media/distances.webp" alt="The ruler spans two points on a colour scan and then two points on a reconstruction from cone-beam CT."></a><br>
+  <a href="media/visualizer-distances.mp4">Intraoral and CBCT measurements · MP4 · 7.9 s</a>
+</p>
 
-At the front of the mouth, the face scan, the intraoral scan and a separate tooth can all describe the same crown. A nearest-surface query alone cannot tell which one the user intends to move.
+## Which part should move?
 
-I separated the surface touched from the part that moves. In **Move parts**, grabbing a seated crown moves the jaw with its teeth. The user can also choose a specific scan when several layers overlap. In **Take out teeth**, the same contact can select one tooth or its row.
+In an earlier version, I pinched a crown to move the jaw and pulled out a whole row of teeth. The same contact can mean “move the jaw” or “take out this tooth”.
 
-A missed contact is possible in either mode. The test below checks specifically for unintended tooth or row selection.
+I separated the surface I touch from the part that moves. In **Move parts**, a seated tooth moves with its jaw. When scans overlap, I can pick the layer to move and leave the others in place. In **Take out teeth**, the same pinch can lift one tooth or a whole row.
 
-## Returning parts to a moving jaw
+## Returning a tooth after the jaw moves
 
-If I take out a molar and move the jaw, the molar's original position in the room is now wrong. I store its pose relative to the jaw and calculate the destination again when the user brings it back.
+If I take out a molar and move the jaw, the molar’s original position in the room is now wrong. I store the tooth’s position, orientation and scale relative to the jaw. When I put it back, I calculate the destination from the jaw’s current pose.
 
 ```text
 localSeat   = inverse(jawAtCapture) × toothAtCapture
 destination = currentJaw × localSeat
 ```
 
-This also works after the user enlarges the tooth for inspection. The [Swift example](code/tooth-return) uses synthetic coordinates and includes tests for changes in rotation and scale.
+The [Swift example](code/tooth-return) lets you change the jaw’s rotation and scale while the tooth is out.
 
-[![Separated teeth and jawbones come back together in the headset.](media/assembly.webp)](https://majewski.studio/assets/work/visualizer-assembly.mp4)
+<p align="center">
+  <a href="https://majewski.studio/assets/work/visualizer-assembly.mp4"><img src="media/assembly.webp" alt="Separated teeth return to their sockets as the two jaws come together."></a><br>
+  <a href="media/visualizer-assembly.mp4">Reassembling the jaws and teeth · MP4 · 1.83 s</a>
+</p>
 
-[Reassembling the jaws and teeth · MP4 · 1.83 s](media/visualizer-assembly.mp4)
-
-I prepared 30 individually removable teeth for this case. Separating neighbouring teeth can reveal a sharp cut where they touched. I switch just the affected vertices to an alternate contact surface while the teeth are apart. The original surface returns when the teeth meet. These contact surfaces are illustrative. Individual tooth removal requires prepared geometry.
+I prepared 30 separate teeth for this case. Pulling neighbouring teeth apart can expose a sharp edge where they used to touch. I switch only the affected vertices to an alternate surface and restore the original geometry when the teeth meet. These contact surfaces are illustrative. Individual tooth removal requires prepared geometry.
 
 ## Verification
 
-| What I checked | Method | Result |
+I checked the import and replayed the interactions on one prepared case. The [test notes](verification.md) describe what each check can establish.
+
+| What I checked | Procedure | Result |
 | --- | --- | --- |
 | Face texture placement | Compare the UV coordinates at every triangle corner with the two source face scans. | 0 mismatches across 1,187,799 corners. |
-| Accidental tooth selection | Query eight contact points under each of 256 visibility settings in Move parts. | 0 individual teeth or rows selected in 2,048 queries. |
-| Return to the correct seat | Rotate each tooth, enlarge it to 1.72 times its size and release it 42 mm from its seat in a scripted replay. | All 30 recovered their original position, orientation and scale. |
+| Accidental tooth selection | Query eight contact points under each of 256 visibility settings in Move parts. | 0 selections of a tooth or row in 2,048 queries. A missed contact was allowed. |
+| Return to the correct socket | Rotate each tooth, enlarge it to 1.72 times its size and release it 42 mm from its seat. | All 30 returned to their original position, orientation and scale relative to the jaw. |
 
-These checks cover one case. A separate question is whether people can identify the same tooth across scans more reliably with a local window or with separate views. I would compare first-attempt errors and completion time in a user study. The automated checks cannot answer that question.
-
-[Verification setup and limits](verification.md)
+**Can people match a tooth in a face scan to its root more reliably with a local window or with the scans side by side?** I would ask each participant to try both views on different cases. I would vary the order and which cases appear in each view, then compare first-attempt errors and completion times. This comparison still needs a user study.
 
 ## Swift examples
 
-These three packages run on a Mac with Swift. They isolate parts of the viewer using synthetic data, so you can run the tests without a headset or patient scans.
+These packages use synthetic data. You can run them on a Mac without a headset or patient scans.
 
 | Example | What to try |
 | --- | --- |
-| [Returning a tooth](code/tooth-return) | Change the jaw’s position, orientation and scale while the tooth is out. |
-| [Restoring a layer selection](code/layer-review) | Switch between two captures, then restore exactly the starting layers. |
+| [Returning a tooth](code/tooth-return) | Move the jaw while the tooth is out, then restore the tooth at its original size. |
+| [Restoring a layer selection](code/layer-review) | Switch between two captures, then restore the starting layers. |
 | [Window lifecycle](code/scene-lifecycle) | Switch tools while a delayed pause is pending. |
 
 ```sh
@@ -113,4 +124,4 @@ swift test --package-path code/layer-review
 swift test --package-path code/scene-lifecycle
 ```
 
-[Majewski Studio](https://majewski.studio/#p2) · The demonstration is shown with permission. The Unity project, source scans and client build remain private.
+[Majewski Studio](https://majewski.studio/#p2) · I have permission to show this case. The Unity project, source scans and client build remain private.

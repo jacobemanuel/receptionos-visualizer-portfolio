@@ -7,7 +7,9 @@ abstract: >-
   explains how the application selects overlapping surfaces, maintains
   a moving reference frame for removable teeth in a prepared case, and
   renders a bounded cross-section. A C++ test exercises the HLSL clipping
-  logic on the CPU. Three Swift examples cover relative
+  logic on the CPU. A Metal experiment compares three representations of
+  fragment position near the window boundaries. An independent Python
+  implementation checks the visibility masks. Three Swift examples cover relative
   transforms, reversible layer selection and window lifecycle events.
 type: software
 authors:

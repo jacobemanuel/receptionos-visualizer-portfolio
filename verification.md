@@ -2,7 +2,7 @@
 
 <!-- Audience: external -->
 
-[receptionOS Visualizer](README.md) runs on Apple Vision Pro. The footage is a headset recording. The results here come from a controlled import and replay of the prepared case.
+[receptionOS Visualizer](README.md) runs on Apple Vision Pro. The footage is a headset recording. I checked the import and interactions on one prepared case. The separate shader tests use synthetic points.
 
 ## Texture placement
 
@@ -13,7 +13,7 @@ The original export contained eight meshes with **2,713,727 triangles**. I check
 | 1 | 3,732 × 3,684 | 582,672 | 0 |
 | 2 | 3,732 × 3,684 | 605,127 | 0 |
 
-This tests where the texture lands. The colour pass can change pixel values without changing UVs. Colour fidelity would require a separate reference and evaluation.
+I estimate exposure from up to 16,384 samples per face texture. A GPU pass adjusts local contrast and highlights. The UV check tests where the texture lands. The colour pass can change pixel values without changing UVs. Colour fidelity would require a separate reference and evaluation.
 
 ## Interaction
 
@@ -32,7 +32,13 @@ The full project run covered 144 Unity Edit Mode tests and 34 Play Mode tests. T
 
 The public [cross-section test](code/cross-section) runs the application’s [clipping block](code/cross-section/Window.hlsl) with synthetic inputs. It includes the rectangle’s corners, points just outside it, the two sides of the plane and a rotated window. All 12 checks passed on the CPU.
 
-As a negative control I disabled the rectangle condition in a temporary copy. Three checks failed, one outside each extent and one after rotation. The check covers the discard decision. It does not test GPU compilation or stereo rendering.
+As a negative control, I disabled the rectangle condition in a temporary copy. Three checks failed, one outside each extent and one after rotation.
+
+## Coordinate precision on the GPU
+
+I ran the [clipping block in Metal](code/cross-section/precision.md) with 460,800 synthetic points per representation. The 32-bit world positions and 16-bit offsets from the window centre produced no errors on this grid. Rounding the world positions to 16 bits changed 27,264 decisions. All 540 visibility masks from the GPU matched the [CPU calculation](code/cross-section/verify.py).
+
+The [results](code/cross-section/results.csv) come from an offscreen render on an Apple M3 Pro. GitHub Actions recomputes the CPU reference and compares it with those recorded results. The workflow does not require a GPU.
 
 ## Limits
 

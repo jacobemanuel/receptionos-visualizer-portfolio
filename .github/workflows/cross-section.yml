@@ -21,3 +21,6 @@ jobs:
         run: |
           c++ -std=c++17 -Wall -Wextra -Werror check.cpp -o "$RUNNER_TEMP/window-check"
           "$RUNNER_TEMP/window-check"
+      - name: Check the recorded Metal masks against the CPU reference
+        working-directory: code/cross-section
+        run: python3 verify.py
