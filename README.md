@@ -21,7 +21,7 @@ I project each fragment onto the window’s horizontal and vertical axes. Outsid
 
 <p align="center">
   <a href="https://majewski.studio/assets/work/visualizer-layers.mp4"><img src="media/layers.webp" alt="The colour scans separate from the jaws. A rectangular window moves through the face to reveal the teeth and bone."></a><br>
-  <a href="media/visualizer-layers.mp4">Scan layers and cross-section · MP4 · 35.7 s</a>
+  <a href="media/visualizer-layers.mp4">Scan layers and cross-section · MP4&nbsp;·&nbsp;35.7&nbsp;s</a>
 </p>
 
 ### Does it matter where the window is in the room?
@@ -69,7 +69,7 @@ If I double the size of the model, the two ends of the ruler move twice as far a
 
 <p align="center">
   <a href="https://majewski.studio/assets/work/visualizer-distances.mp4"><img src="media/distances.webp" alt="The ruler spans two points on a colour scan and then two points on a reconstruction from cone-beam CT."></a><br>
-  <a href="media/visualizer-distances.mp4">Intraoral and CBCT measurements · MP4 · 7.9 s</a>
+  <a href="media/visualizer-distances.mp4">Intraoral and CBCT measurements · MP4&nbsp;·&nbsp;7.9&nbsp;s</a>
 </p>
 
 ## Which part should move?
@@ -80,18 +80,18 @@ I separated the surface I touch from the part that moves. In **Move parts**, a s
 
 ## Returning a tooth after the jaw moves
 
-If I take out a molar and move the jaw, the molar’s original position in the room is now wrong. I store the tooth’s position, orientation and scale relative to the jaw. When I put it back, I calculate the destination from the jaw’s current pose.
+If I take out a molar and move the jaw, the molar’s original position in the room is now wrong. I use the inverse of the original jaw transform to store the tooth’s pose relative to the jaw. When I put the tooth back, I apply the jaw’s current transform, `newJaw`.
 
 ```text
-localSeat   = inverse(jawAtCapture) × toothAtCapture
-destination = currentJaw × localSeat
+seat = jaw⁻¹ × tooth
+target = newJaw × seat
 ```
 
 The [Swift example](code/tooth-return) lets you change the jaw’s rotation and scale while the tooth is out.
 
 <p align="center">
   <a href="https://majewski.studio/assets/work/visualizer-assembly.mp4"><img src="media/assembly.webp" alt="Separated teeth return to their sockets as the two jaws come together."></a><br>
-  <a href="media/visualizer-assembly.mp4">Reassembling the jaws and teeth · MP4 · 1.83 s</a>
+  <a href="media/visualizer-assembly.mp4">Reassembling the jaws and teeth · MP4&nbsp;·&nbsp;1.83&nbsp;s</a>
 </p>
 
 I prepared 30 separate teeth for this case. Pulling neighbouring teeth apart can expose a sharp edge where they used to touch. I switch only the affected vertices to an alternate surface and restore the original geometry when the teeth meet. These contact surfaces are illustrative. Individual tooth removal requires prepared geometry.
