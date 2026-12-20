@@ -15,6 +15,29 @@ The original export contained eight meshes with **2,713,727 triangles**. I check
 
 I estimate exposure from up to 16,384 samples per face texture. A GPU pass adjusts local contrast and highlights. The UV check tests where the texture lands. The colour pass can change pixel values without changing UVs. Colour fidelity would require a separate reference and evaluation.
 
+## Tooth separation and reassembly
+
+The source export has one tooth mesh per arch. I treated adjacent triangles as nodes connected across shared edges. I constrained each cut to a region chosen for that pair of teeth. The edge weights account for edge length, the way the surface bends and distance from the suggested boundary. I used a minimum cut to assign the triangles to opposite sides.
+
+I checked the same prepared geometry in Blender. An arch of `n` teeth has `n(n + 1) / 2` nonempty contiguous groups. For each group I joined coincident vertices, checked that each directed edge had a reverse partner, rejected zero-area faces and used a bounding volume hierarchy to look for intersections between triangles that share no vertex.
+
+| Arch | Teeth | Groups checked | Source triangles | Zero-area triangles excluded | Triangles after return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Upper | 16 | 136 | 254,888 | 2 | 254,886 |
+| Lower | 14 | 105 | 207,456 | 2 | 207,454 |
+
+All 241 groups passed these checks. I also compared the complete arches with the source by sorting the triangles by their coordinates, preserving the order of the three vertices within each triangle. Both sets matched after the exclusions above.
+
+The contact patches fill gaps for display. The source does not tell us the true shape of the hidden surfaces. Preparing a different case requires new boundaries and checks. The viewer can load a compatible prepared set. It does not segment an arbitrary scan on import.
+
+## Colour transfer
+
+The optical colour and the CT shape have to refer to the same arch and alignment. For ordinary imports, the viewer skips the transfer if more than one source is eligible. For the prepared case I project a full arch at a time, split the result by tooth and keep a separate RGBA lookup for each supported tooth.
+
+A sample contributes linear RGB to eight grid points with trilinear weights and a colour-based weight. On the way back I normalise the weighted sum and store local support in the alpha channel. I apply a minimum coverage check to each tooth before uploading a texture. The vertex shader blends the reference with the display material.
+
+In this case, 28 teeth passed the coverage check. The terminal upper molars had too little overlap with the optical scan. Both used the fallback material. Support measures local sample coverage. It does not establish colour accuracy.
+
 ## Interaction
 
 The prepared demonstration has 36 meshes. Two face captures, two colour arches and two jawbones share the scene with 30 separate teeth. The four starting views choose which groups are visible.
@@ -39,6 +62,12 @@ As a negative control, I disabled the rectangle condition in a temporary copy. T
 I ran the [clipping block in Metal](code/cross-section/precision.md) with 460,800 synthetic points per representation. The 32-bit world positions and 16-bit offsets from the window centre produced no errors on this grid. Rounding the world positions to 16 bits changed 27,264 decisions. All 540 visibility masks from the GPU matched the [CPU calculation](code/cross-section/verify.py).
 
 The [results](code/cross-section/results.csv) come from an offscreen render on an Apple M3 Pro. GitHub Actions recomputes the CPU reference and compares it with those recorded results. The workflow does not require a GPU.
+
+## Checking the node graph
+
+I built the [Unity Sub Graph](code/cross-section/WindowMask.shadersubgraph) in a separate Unity 6000.3.19f1 project with URP 17.3. Unity imported seven inputs and one output. To check the logic, I ran the functions Unity generated for those nodes in the same offscreen Metal harness. I resolved the precision placeholder to float and adapted HLSL output parameters to Metal references.
+
+The counts and ordered mask digests matched the [published CSV](code/cross-section/results.csv) in all three coordinate representations. That is a comparison with the HLSL implementation. Both implementations reproduce the errors when the world position is rounded to half precision. The experiment uses an enabled window with unit normals. The C++ checks cover a disabled window and a zero normal separately.
 
 ## Limits
 

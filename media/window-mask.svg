@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="486" viewBox="0 0 960 486" role="img" aria-labelledby="title description">
+  <title id="title">The clipping window, viewed from the front and from the side</title>
+  <desc id="description">A and B both project inside the frame. A has negative depth, so the face shader discards it. B stays visible at positive depth. C stays visible outside the frame, even though its depth is negative.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#64788d" stroke-opacity=".23"/></pattern>
+    <pattern id="slice" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v12" fill="none" stroke="#ffab70" stroke-width="2" opacity=".27"/></pattern>
+  </defs>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#eaf1fa}
+    .title{font-size:22px;font-weight:700}.detail{font-size:17px;fill:#b8cadb}
+    .letter{font-size:18px;font-weight:700;fill:#0c141f;text-anchor:middle}
+    .keep{fill:#67e7c7}.drop{fill:#ffb077}.caption{font-size:17px;font-weight:700}
+    .panel{fill:#122338;stroke:#334d66}.outline{stroke:#8ecafe;stroke-width:2.5;fill:none}
+  </style>
+  <rect width="960" height="486" rx="22" fill="#0c141f"/>
+  <text x="32" y="41" class="title">Front view</text>
+  <text x="32" y="70" class="detail">Is the point inside the frame?</text>
+  <text x="500" y="41" class="title">Side view</text>
+  <text x="500" y="70" class="detail">Which side of the plane is it on?</text>
+  <rect class="panel" x="30" y="91" width="431" height="259" rx="12"/>
+  <rect class="panel" x="499" y="91" width="431" height="259" rx="12"/>
+  <rect fill="url(#grid)" x="30" y="91" width="431" height="259" rx="12"/>
+  <rect fill="url(#grid)" x="499" y="91" width="431" height="259" rx="12"/>
+
+  <rect x="101" y="156" width="288" height="160" fill="#1a4160" fill-opacity=".72"/>
+  <path d="M101 236h288m-144-80v160" stroke="#5086ae" stroke-dasharray="4 5"/>
+  <rect class="outline" x="101" y="156" width="288" height="160"/>
+  <text x="245" y="340" class="detail" text-anchor="middle">Window boundary</text>
+  <rect x="500" y="156" width="215" height="160" fill="#503527" opacity=".7"/>
+  <rect x="500" y="156" width="215" height="160" fill="url(#slice)"/>
+  <path d="M500 156h429M500 316h429" stroke="#90bfe8" stroke-opacity=".75" stroke-dasharray="5 6"/>
+  <path class="outline" d="M715 156v160"/>
+  <path class="outline" d="M716 236h115m-9-6 9 6-9 6"/>
+  <text x="846" y="242" class="detail">+d</text>
+  <text x="715" y="340" class="detail" text-anchor="middle">d = 0</text>
+  <g class="drop"><circle cx="182" cy="197" r="16"/><circle cx="593" cy="197" r="16"/></g>
+  <g class="keep"><circle cx="320" cy="276" r="16"/><circle cx="823" cy="276" r="16"/><circle cx="256" cy="123" r="16"/><circle cx="593" cy="123" r="16"/></g>
+  <g>
+    <text class="letter" x="182" y="203">A</text><text class="letter" x="593" y="203">A</text>
+    <text class="letter" x="320" y="282">B</text><text class="letter" x="823" y="282">B</text>
+    <text class="letter" x="256" y="129">C</text><text class="letter" x="593" y="129">C</text>
+  </g>
+  <path d="M30 378h900M325 399v57M627 399v57" stroke="#30455b"/>
+  <text x="33" y="417" class="caption drop">A  /  DISCARD</text>
+  <text x="33" y="447" class="detail">Inside, negative depth</text>
+  <text x="356" y="417" class="caption keep">B  /  KEEP</text>
+  <text x="356" y="447" class="detail">Inside, positive depth</text>
+  <text x="659" y="417" class="caption keep">C  /  KEEP</text>
+  <text x="659" y="447" class="detail">Outside, negative depth</text>
+</svg>

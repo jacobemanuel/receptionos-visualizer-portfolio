@@ -2,15 +2,13 @@ cff-version: 1.2.0
 message: "If you use these examples, please cite this repository."
 title: "receptionOS Visualizer: dental scan interaction on Apple Vision Pro"
 abstract: >-
-  This case study describes a standalone viewer for aligned face scans,
-  intraoral scans and jaw surfaces reconstructed from cone-beam CT. It
-  explains how the application selects overlapping surfaces, maintains
-  a moving reference frame for removable teeth in a prepared case, and
-  renders a bounded cross-section. A C++ test exercises the HLSL clipping
-  logic on the CPU. A Metal experiment compares three representations of
-  fragment position near the window boundaries. An independent Python
-  implementation checks the visibility masks. Three Swift examples cover relative
-  transforms, reversible layer selection and window lifecycle events.
+  This case study describes a dental scan viewer built for receptionOS on
+  Apple Vision Pro. It covers the SwiftUI and Unity architecture, separation
+  of individual teeth from two arch meshes, colour transfer from intraoral
+  scans to reconstructed crowns, and a movable clipping window. The public
+  examples include an HLSL excerpt, a Unity Sub Graph, a Metal experiment
+  with an independent Python check, and Swift packages for spatial transforms,
+  layer selection and window lifecycle events.
 type: software
 authors:
   - family-names: Majewski
