@@ -20,7 +20,7 @@ These are the three points in the [C++ test](check.cpp). The frame extends two u
 
 ## What the app runs
 
-For a fragment at position $P$, I project $P - O$ onto the frame’s right, up and normal vectors to get $u$, $v$ and $d$. The frame has half width $a$ and half height $b$. With clipping enabled and a valid normal, the shader discards the fragment when all three conditions hold.
+For a fragment at position $P$, I project $P - O$ onto the frame’s right, up and normal vectors to get $u$, $v$ and $d$. The frame has width $2a$ and height $2b$. With clipping enabled and a valid normal, the shader discards the fragment when all three conditions hold.
 
 $$|u| \le a, \qquad |v| \le b, \qquad d < 0.$$
 
@@ -49,7 +49,7 @@ The [Unity Sub Graph](https://docs.unity3d.com/Packages/com.unity.shadergraph@17
 1. Save the file in the `Assets` folder of a Unity project. I used Unity 6000.3.19f1 and URP 17.3. Open it to see the nodes.
 2. Create a URP Unlit Shader Graph and enable **Alpha Clipping**. Drag the Sub Graph into it. Connect a **Position** node set to **Absolute World** to **Position WS**.
 3. Connect **Keep** to the fragment’s **Alpha** input and set **Alpha Clip Threshold** to `0.5`. Use a solid colour for the base colour. Apply this material to the surface you want to cut.
-4. For a quick check, put a 1 m cube at the origin and look at its front from negative Z. Set **Half Size** to `(0.20, 0.12)`. With the defaults below, the window hides a 40 × 24 cm rectangle on the front of the cube. Move **Centre WS** along X or Y to slide it across the surface.
+4. For a quick check, put a 1 m cube at the origin and look at its front from negative Z. Set **Half Size** to `(0.20, 0.12)`. Leave the remaining inputs at their defaults. The window hides a 40 × 24 cm rectangle on the front of the cube. Move **Centre WS** along X or Y to slide it across the surface.
 
 | Input | Meaning | Default |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ c++ -std=c++17 check.cpp -o window-check && ./window-check
 
 You should see `18 checks, 0 failures`. The standalone [C++ test](check.cpp) includes `Window.hlsl` directly. It supplies CPU equivalents for the vector operations and records whether `clip` would discard the fragment. The viewer runs the shader on the GPU.
 
-The test places the window at (4, 5, 6) in world space. These coordinates are relative to its centre.
+The test places the window centre at (4, 5, 6) in world space. The table gives positions relative to that centre in the window’s own axes.
 
 | Local position | Expected result |
 | --- | --- |
@@ -81,7 +81,7 @@ The test places the window at (4, 5, 6) in world space. These coordinates are re
 | (2.001, 0, −1) | Keep. The point is outside the right edge. |
 | (0, 0, 0) | Keep. The point on the plane has zero depth. |
 
-I check A, B and C in the original frame and after rotating the frame and all three points 90° about the Y axis. Depth now runs along X. Only A should disappear in both orientations.
+For the three points in the drawing, I use the viewer’s convention. The normal initially points along negative Z. For example, A at (3, 5.5, 7) has local coordinates (−1, 0.5, −1). I then rotate the frame and all three points by a quarter turn about the Y axis so the normal points along positive X. Their local coordinates stay the same. Only A disappears in both orientations.
 
 ## Precision near the edge
 

@@ -4,6 +4,12 @@
 
 [receptionOS Visualizer](README.md) runs on Apple Vision Pro. The footage is a headset recording. I checked the import and interactions on one prepared case. The separate shader tests use synthetic points.
 
+## What fits on the headset
+
+The viewer accepts up to 10 ordinary scans in one scene. Each mesh can have up to 3 million triangles and 1.5 million runtime vertices. For meshes with UV coordinates, the importer budgets three vertices per triangle to allow for texture seams. The vertex limit can apply first.
+
+The [on-device counter](media/diagnostics.jpg) reached 77.4 fps with seven models loaded. It samples roughly one second of rendering at a time. Sustained performance with ten scans remains unmeasured.
+
 ## Texture placement
 
 The original export contained eight meshes with **2,713,727 triangles**. I checked the UV pair at each triangle corner against the source face files. Counting corners matters because adjacent triangles can share a vertex in space and still use different texture coordinates along a seam.
@@ -40,7 +46,7 @@ In this case, 28 teeth passed the coverage check. The terminal upper molars had 
 
 ## Interaction
 
-The prepared demonstration has 36 meshes. Two face captures, two colour arches and two jawbones share the scene with 30 separate teeth. The four starting views choose which groups are visible.
+The viewer recognises a complete prepared case and applies different import limits. Replacing the two tooth meshes in the eight-mesh export with 30 individual teeth brings the total to 36 meshes. The other six are two face scans, two intraoral scans and two jawbones. Each of the four opening views shows a different selection.
 
 | Replay | Failure condition | Observation |
 | --- | --- | --- |
@@ -71,4 +77,4 @@ The counts and ordered mask digests matched the [published CSV](code/cross-secti
 
 ## Limits
 
-The replays use scripted contacts. They cannot establish a headset frame rate, how a new user will aim, or whether the viewer saves time in a clinic. The ruler is a visual aid. The prepared surfaces and colours do not predict treatment outcomes.
+The replays use scripted contacts. They cannot tell us how a new user will aim or whether the viewer saves time in a clinic. The ruler is a visual aid. The prepared surfaces and colours do not predict treatment outcomes.

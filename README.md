@@ -2,14 +2,16 @@
 
 <!-- Audience: external -->
 
-I built a dental scan viewer for [receptionOS](https://receptionos.com/) on Apple Vision Pro. A dentist can move a window over a patient’s smile to show where a tooth sits in the jaw. The rest of the face stays visible.
+I built and delivered a dental scan viewer for [receptionOS](https://receptionos.com/) on Apple Vision Pro. A dentist can slide a window across a patient’s face scan to show where the tooth roots sit in the jaw. The rest of the face stays visible.
 
-I wrote the visionOS interface in SwiftUI and the 3D viewer in Unity and C#. The viewer uses the alignment in the files to combine face and intraoral scans with jaw surfaces reconstructed from cone-beam CT. It runs offline on the headset.
+I wrote the visionOS interface in SwiftUI and the 3D viewer in Unity and C#. I used the alignment data from the clinic’s scanner exports to match facial and intraoral scans to jaw models reconstructed from cone-beam CT (CBCT). The app runs offline on the headset.
 
-[Architecture](#architecture) · [HLSL code](code/cross-section/Window.hlsl) · [Shader Graph](code/cross-section) · [Tooth separation](#from-two-meshes-to-30-individual-teeth) · [Swift examples](#swift-examples) · [Verification](verification.md)
+**Implementation** · [Architecture](#architecture) · [HLSL code](code/cross-section/Window.hlsl) · [Shader Graph](code/cross-section#try-it-in-shader-graph) · [Tooth separation](#from-two-meshes-to-30-individual-teeth) · [Swift examples](#swift-examples)
+
+**Evaluation** · [Metal experiment](code/cross-section/precision.md) · [Reproduce the results](code/cross-section/precision.md#reproduce-the-comparison) · [Verification](verification.md) · [Proposed user study](#what-i-would-test-with-people)
 
 <p align="center">
-  <img src="media/registration.webp" alt="The colour arches settle over the jaws on the left. The face scan lines up with the same teeth on the right."><br>
+  <img src="media/registration.webp" alt="On the left, the upper and lower dental scans align with the jaws. On the right, the face scan aligns with the same teeth."><br>
   <em>Two views of the same case, recorded on Apple Vision Pro.</em>
 </p>
 
@@ -18,7 +20,7 @@ I wrote the visionOS interface in SwiftUI and the 3D viewer in Unity and C#. The
 A single clipping plane would cut across the whole face. I limited the cut to a rectangle that follows the dentist’s hand.
 
 <p align="center">
-  <a href="https://majewski.studio/assets/work/visualizer-layers.mp4"><img src="media/layers.webp" alt="The window reveals the jaw through the smile. The colour scans meet the bone, then the teeth separate from the jaw."></a><br>
+  <a href="https://majewski.studio/assets/work/visualizer-layers.mp4"><img src="media/layers.webp" alt="A window in the face scan reveals the teeth and jaw. The colour scans line up with the jaws. A row lifts out, then individual teeth return to their sockets."></a><br>
   <a href="media/visualizer-layers.mp4">Cross-section and scan layers · MP4&nbsp;·&nbsp;35.7&nbsp;s</a>
 </p>
 
@@ -28,7 +30,7 @@ A single clipping plane would cut across the whole face. I limited the cut to a 
 
 Several SwiftUI windows control one Unity scene. SwiftUI posts commands as JSON. An Objective-C++ bridge forwards them to C# through `UnitySendMessage` and sends the scene state back to SwiftUI through `NotificationCenter`.
 
-When switching tools, one window can lose focus before the next becomes active. Forwarding both events immediately can pause the renderer. I wait 100 ms before pausing and cancel the pause if another window takes focus. The [Swift example](code/scene-lifecycle) reproduces that sequence.
+When a dentist switches tools, one window can lose focus before the next becomes active. If Unity receives the first event immediately, it can pause rendering mid-switch. I delay the pause by 100 ms and cancel it if another window becomes active. The [Swift example](code/scene-lifecycle) reproduces that sequence.
 
 ### What the shader does
 
@@ -38,17 +40,17 @@ You can trace the same three points through the [section drawing](code/cross-sec
 
 ### Where the colour comes from
 
-The intraoral scanner records colour at vertices on the crowns and gums. The cone-beam CT reconstruction gives me the shape of the teeth down to the roots. The meshes have different vertices, so I match colours by position.
+The intraoral scans store colour at vertices on the crowns and gums. The CBCT reconstruction gives me the shape of each tooth down to its roots. The two meshes have different vertices, so I transfer colour by position.
 
-After checking the arch and alignment, I distribute each optical sample across the eight corners of a 3D grid cell. I give less weight to dark or gum-coloured samples. Each vertex of the CT mesh then reads the weighted colour from its own eight neighbours.
+After checking the arch and alignment, I distribute each colour sample across the eight corners of a 3D grid cell. Dark or gum-coloured samples carry less weight. For each vertex on the reconstructed tooth, I interpolate the colour from the eight corners of the cell that contains it.
 
-I stored each tooth’s vertex colours and weights in a texture. The vertex shader reads it as the tooth moves. The optical scan had too little overlap with the last upper molar on each side, so I left both with a neutral material. Root colours are illustrative.
+The vertex shader reads the colours and weights from a texture for each tooth. The optical scan covered 28 of the 30 teeth well enough to transfer colour. I kept a neutral material on the two rearmost upper molars. Root colours are illustrative.
 
 ## Measuring across scans
 
 I keep the alignment supplied by the scanner separate from the size and position of the model in the room. When the files lack alignment data, the app marks the placement as unverified.
 
-With snapping on, a bounding volume hierarchy helps me find the closest point on the surface for each end of the ruler. The endpoints can sit on different meshes. Dividing the distance by the shared display scale keeps the reading in millimetres as the dentist enlarges the model.
+With snapping on, the viewer searches a bounding volume hierarchy (BVH) for the nearest surface point at each end of the ruler. The endpoints can lie on different meshes in the same aligned group. I divide the distance by the group’s display scale so enlarging the model leaves the reading in millimetres unchanged.
 
 <p align="center">
   <a href="https://majewski.studio/assets/work/visualizer-distances.mp4"><img src="media/distances.webp" alt="The ruler spans two points on a colour scan and then two points on a reconstruction from cone-beam CT."></a><br>
@@ -63,7 +65,7 @@ I marked a search region between each pair of neighbouring teeth and used a mini
 
 ### Which part should move?
 
-In an early version I pinched a crown to move the jaw and pulled out a whole row. I separated the surface I touch from the part that moves. In **Move parts**, a seated tooth moves with its jaw. In **Take out teeth**, I can pick one tooth or its row. When several scans overlap, I can select the layer I want to move.
+The same pinch on a crown can move the jaw, lift a row or pick up a single tooth. I use the contact point to identify the surface and the active tool to decide what moves. In **Move parts**, a seated tooth moves with its jaw. In **Take out teeth**, the dentist chooses one tooth or the whole row. **What moves** selects a specific layer when scans overlap.
 
 ### Returning a tooth after the jaw moves
 
@@ -81,13 +83,23 @@ target = newJaw × seat
 
 ## What I checked
 
-**Geometry.** After reassembly, the triangle coordinates and winding matched the two original arches once I excluded four zero-area triangles. This checks that the pieces fit back together. The shape of the contact patches remains an approximation. [Geometry checks](verification.md)
+**Geometry.** After reassembly, the triangle coordinates and winding matched the two original arches once I excluded four zero-area triangles. The added contact patches approximate surfaces that the scan could not capture. [Geometry checks](verification.md#tooth-separation-and-reassembly)
 
-**Rendering.** Translating the scan and window together should leave the cut unchanged. I tested 460,800 synthetic points near the boundaries on an Apple M3 Pro. Rounding world positions to 16 bits gave 27,264 wrong visibility decisions. Rounding the offsets from the window centre gave zero, as did the 32-bit world positions I use in the viewer. [Metal experiment](code/cross-section/precision.md) · [CPU reference](code/cross-section/verify.py) · [Recorded results](code/cross-section/results.csv)
+**Rendering.** Translating the scan and window together should leave the cut unchanged. I tested 460,800 synthetic points near the boundaries on an Apple M3 Pro. Rounding world positions to 16 bits changed 27,264 visibility decisions. Rounding the offsets from the window centre to 16 bits changed none. The 32-bit world positions used by the viewer also gave zero errors on this grid. [Metal experiment](code/cross-section/precision.md) · [Recorded results](code/cross-section/results.csv)
+
+To check the GPU results on a CPU, run the [Python reference](code/cross-section/verify.py) from the repository root with Python 3.9 or later. It compares all 540 groups of points, including the order of the visibility decisions.
+
+```sh
+python3 code/cross-section/verify.py
+```
 
 ### What I would test with people
 
-Can people match a marked crown to its root more accurately with the window than with side-by-side scans? I would have each participant try both views on different cases, balancing the order and cases across participants. The primary measure would be the proportion of incorrect first choices, scored against a known pairing. Completion time would be secondary. The rendering tests leave this question open.
+Can dentists match a crown to its roots more accurately with the window than with the same scans side by side?
+
+I would mark a crown on the intraoral scan and ask each dentist to select the corresponding tooth on the CBCT model. Each dentist would use both views on different cases. I would balance the order of the views and the assignment of cases across participants.
+
+I would score the first selection against a tooth label assigned in advance. The main outcome would be the difference in each dentist’s error rate between the two views. I would also record completion time.
 
 ## Swift examples
 

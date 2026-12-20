@@ -18,7 +18,7 @@ I ran three versions of the same fragment test on an Apple M3 Pro. Each version 
 | `world16` | 13,711 | 13,553 | 27,264 |
 | `relative16` | 0 | 0 | 0 |
 
-At a fixed margin of 0.1 mm, the error count for `world16` rose from 132 to 11,508 as I moved the window centre from 0.25 m to 3 m from the coordinate origin. The origin is fixed in the scene, independent of the viewer’s head position.
+At a margin of 0.1 mm, `world16` produced 132 errors when the window centre was 0.25 m from the origin and 11,508 errors at 3 m. The origin is fixed in the scene, independent of the viewer’s head position.
 
 The table shows errors for `world16` only. Each cell covers 30,720 points at the indicated distance from a boundary.
 
@@ -67,7 +67,7 @@ The window parameters and clipping arithmetic stay at 32 bits. The two 16-bit va
 
 The window is 96 × 64 mm. I placed its centre in 12 directions on a Fibonacci sphere at each of three radii. At each position I tested four pitch angles (−30°, −10°, 10°, 30°) followed by eight yaw angles in 45° steps.
 
-For each orientation I sampled both sides of five boundaries at the five margins in the table. On each of the four edges, I placed eight points 10 mm behind the plane, spaced 6 mm apart from −21 mm to 21 mm along the edge. For the plane itself, I used the same eight values along the diagonal `(t, −t)` inside the window.
+For each orientation I sampled both sides of five boundaries at the five margins in the table. On each of the four edges, I placed eight points 10 mm behind the plane, spaced 6 mm apart from −21 mm to 21 mm along the edge. For the plane itself, I used the same eight values of `t` along the line `(t, −t)` inside the window.
 
 That gives 12 directions × 3 radii × 32 orientations × 5 boundaries × 5 margins × 8 positions × 2 sides, or **460,800 points per variant**. The Swift runner labels each point from the sign of its local offset before rotation and translation.
 
