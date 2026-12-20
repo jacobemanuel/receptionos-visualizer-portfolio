@@ -49,13 +49,13 @@ The prepared demonstration has 36 meshes. Two face captures, two colour arches a
 | Independent movement | Changing the target moves another visible scan, or a hidden face follows a group drag. | The tested sequences passed from all four starting views. |
 | Second hand | A partial pinch takes control or releasing the second hand moves a stationary first grip. | Synthetic input sequences passed at 60, 90 and 120 samples per second with either hand starting. |
 
-The full project run covered 144 Unity Edit Mode tests and 34 Play Mode tests. These include import, rendering, session state and tools. The public [Swift packages](code) are separate, runnable examples. They reproduce specific logic without distributing the demonstration meshes or the client application.
+The full project run covered 144 Unity Edit Mode tests and 34 Play Mode tests. These include import, rendering, session state and tools. The public [Swift packages](README.md#swift-examples) are separate, runnable examples. They reproduce specific logic without distributing the demonstration meshes or the client application.
 
 ## Checking the window boundary
 
-The public [cross-section test](code/cross-section) runs the application’s [clipping block](code/cross-section/Window.hlsl) with synthetic inputs. It includes the rectangle’s corners, points just outside it, the two sides of the plane and a rotated window. All 12 checks passed on the CPU.
+The public [cross-section test](code/cross-section) runs the application’s [clipping block](code/cross-section/Window.hlsl) with synthetic inputs. It includes the rectangle’s corners, points just outside it, the two sides of the plane and a rotated window. I also checked the three points in the drawing in two orientations. All 18 checks passed on the CPU.
 
-As a negative control, I disabled the rectangle condition in a temporary copy. Three checks failed, one outside each extent and one after rotation.
+As a negative control, I changed `insideCard > 0.5` to `insideCard >= 0.0` in a temporary copy. That extends the cut beyond the frame. Five checks failed, including point C in both orientations.
 
 ## Coordinate precision on the GPU
 

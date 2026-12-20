@@ -2,19 +2,25 @@
 
 <!-- Audience: external -->
 
-[receptionOS Visualizer](../../README.md) · [Unity Sub Graph](WindowMask.shadersubgraph) · [HLSL](Window.hlsl) · [Metal experiment](precision.md) · [Results](results.csv)
+[Case study](../../README.md) · [HLSL](Window.hlsl) · [Unity Sub Graph](#try-it-in-shader-graph) · [C++ test](#check-the-boundary-on-the-cpu) · [Metal experiment](precision.md)
 
-I use a rectangular window to reveal the teeth and jaw under a face scan. Moving the frame changes what the GPU draws. The original mesh stays in memory with the same vertices and triangles.
+I use a rectangular window to show the jaw through the cheek. The viewer runs a hand-written Unity URP shader. The [HLSL excerpt](Window.hlsl) below decides which fragments of the face to hide. I rebuilt that calculation in Shader Graph so you can inspect the nodes or try it on your own mesh.
 
-![Front and side views of the window. Point A is inside the frame at negative depth and is discarded. B is inside with positive depth. C is outside. Both B and C stay.](../../media/window-mask.svg)
+![Two projections of the same three points. A and C share a negative depth. A is inside the frame, C is above it. B has positive depth. Only A is discarded.](../../media/window-mask.svg)
 
-In (a), the frame has width $2a$ and height $2b$. In (b), the hatched region marks the side that gets cut inside the frame. Only **A** disappears. **B** is on the other side of the plane. **C** has the same depth as **A** but lies above the frame.
+Both views show height $v$ relative to the centre $O$. The horizontal axis changes from position $u$ to depth $d$. **A and C line up in the side view because they have the same depth.** The hatching marks the cut for points within the width of the frame.
+
+These are the three points in the [C++ test](check.cpp). The frame extends two units left and right of the centre and one unit up and down.
+
+| Point | $u$ | $v$ | $d$ | What the shader does |
+| --- | ---: | ---: | ---: | --- |
+| A | −1 | 0.5 | −1 | Discard. Inside the frame, on the cut side. |
+| B | 1 | −0.5 | 1 | Keep. Inside the frame, on the visible side. |
+| C | 0.5 | 1.5 | −1 | Keep. Above the frame. |
 
 ## What the app runs
 
-The application uses a hand-written Unity URP shader. The controller sends the frame centre, three directions and two half extents to the materials that should respond to the window. To show the jaw through the cheek, I apply the cut to the face and leave the jaw visible.
-
-For a fragment at world position `P`, I subtract the window centre `C`. Dot products with the right, up and normal vectors give its coordinates in the frame. Call those coordinates $u$, $v$ and $d$. When clipping is active, the shader discards the fragment if all three conditions hold.
+For a fragment at position $P$, I project $P - O$ onto the frame’s right, up and normal vectors to get $u$, $v$ and $d$. The frame has half width $a$ and half height $b$. With clipping enabled and a valid normal, the shader discards the fragment when all three conditions hold.
 
 $$|u| \le a, \qquad |v| \le b, \qquad d < 0.$$
 
@@ -32,13 +38,13 @@ if (_ClipEnabled > 0.5 && length(_ClippingPlaneNorm.xyz) > 0.1)
 }
 ```
 
-This is the [clipping block](Window.hlsl) from the app with indentation removed. Points on the edges count as inside. A point on the plane itself stays visible because [HLSL clip](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-clip) discards only negative values. A disabled window or a normal of length 0.1 or less leaves the mesh visible.
+Points on the edges count as inside. A point on the plane itself stays visible because [HLSL clip](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-clip) discards only negative values. A disabled window or a normal of length 0.1 or less leaves the mesh visible.
 
 ## Try it in Shader Graph
 
 [Download WindowMask.shadersubgraph](https://raw.githubusercontent.com/jacobemanuel/receptionos-visualizer-portfolio/main/code/cross-section/WindowMask.shadersubgraph)
 
-I rebuilt the clipping calculation with standard nodes so it can be inspected without the rest of the app. A [Unity Sub Graph](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.0/manual/Sub-graph.html) works like a function in a larger graph. This one returns a scalar called **Keep**. It contains the mask only. Lighting, materials and hand tracking stay in the application.
+The [Unity Sub Graph](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.0/manual/Sub-graph.html) returns **Keep**. A value of 1 keeps the fragment and 0 hides it when connected as shown below. The file contains just the mask, so it works without the scan data or the viewer.
 
 1. Save the file in the `Assets` folder of a Unity project. I used Unity 6000.3.19f1 and URP 17.3. Open it to see the nodes.
 2. Create a URP Unlit Shader Graph and enable **Alpha Clipping**. Drag the Sub Graph into it. Connect a **Position** node set to **Absolute World** to **Position WS**.
@@ -65,9 +71,9 @@ From this directory, run the following with a C++17 compiler.
 c++ -std=c++17 check.cpp -o window-check && ./window-check
 ```
 
-Expected output is `12 checks, 0 failures`. [check.cpp](check.cpp) includes the same HLSL block directly. It supplies CPU equivalents for the vector operations and records whether `clip` would discard the fragment.
+You should see `18 checks, 0 failures`. The standalone [C++ test](check.cpp) includes `Window.hlsl` directly. It supplies CPU equivalents for the vector operations and records whether `clip` would discard the fragment. The viewer runs the shader on the GPU.
 
-For a window centred at the origin with half extents (2, 1), the following positions illustrate three boundary cases.
+The test places the window at (4, 5, 6) in world space. These coordinates are relative to its centre.
 
 | Local position | Expected result |
 | --- | --- |
@@ -75,7 +81,7 @@ For a window centred at the origin with half extents (2, 1), the following posit
 | (2.001, 0, −1) | Keep. The point is outside the right edge. |
 | (0, 0, 0) | Keep. The point on the plane has zero depth. |
 
-The tests also turn the window 90° about the Y axis. After rotation, X determines the depth. The last three checks catch code that assumes a fixed world axis.
+I check A, B and C in the original frame and after rotating the frame and all three points 90° about the Y axis. Depth now runs along X. Only A should disappear in both orientations.
 
 ## Precision near the edge
 

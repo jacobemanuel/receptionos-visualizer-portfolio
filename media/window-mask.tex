@@ -1,6 +1,6 @@
-% The same three points, viewed along the normal and along the right axis.
+% The same three samples as code/cross-section/check.cpp. One unit = 46 pt.
 \documentclass[tikz,border=5pt]{standalone}
-\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \begin{document}
 \begin{tikzpicture}[x=1pt,y=-1pt,
   every node/.style={inner sep=1pt},
@@ -10,38 +10,44 @@
   dim/.style={line width=.35pt,{Stealth[length=3.5pt,width=3pt]}-{Stealth[length=3.5pt,width=3pt]}},
   marker/.style={circle,draw,line width=.6pt,inner sep=0,minimum size=4pt}]
 \path[use as bounding box] (0,0) rectangle (476,240);
-% Local right and up components. The half extents are a,b.
-\draw[edge] (39,59) rectangle (205,159);
-\draw[axis] (23,109) -- (225,109) node[right=2pt] {$u$};
-\draw[axis] (122,175) -- (122,17) node[above=1pt] {$v$};
-\draw[proj] (39,161) -- (39,188) (205,161) -- (205,188)
-            (36,59) -- (9,59) (36,159) -- (9,159);
-\draw[dim] (39,182) -- (205,182) node[midway,below=1pt] {$2a$};
-\draw[dim] (16,59) -- (16,159) node[midway,left=2pt] {$2b$};
-\node[below right] at (122,109) {$O$};
-\draw[proj] (80,84) -- (80,109) (80,84) -- (122,84);
-\fill (80,84) circle(2.4pt);\node at (72,77) {$A$};
-\node[marker,label=above right:$B$] at (171,136) {};
-\node[marker,label=above right:$C$] at (161,34) {};
-% View from the side. The hatched area is discarded.
+% Project each local (u,v,d) onto the two views. The centre is O in both.
+\foreach \p/\u/\v/\d in {A/-1/0.5/-1, B/1/-0.5/1, C/0.5/1.5/-1}{
+  \coordinate (front\p) at ({126+46*\u},{109-46*\v});
+  \coordinate (side\p)  at ({367+46*\d},{109-46*\v});
+}
+% Front view. Half width a = 2, half height b = 1.
+\coordinate (frontO) at (126,109);
+\draw[edge] (34,63) rectangle (218,155);
+\draw[axis] (20,109) -- (235,109) node[right=2pt] {$u$};
+\draw[axis] (126,175) -- (126,17) node[above=1pt] {$v$};
+\draw[proj] (34,157) -- (34,188) (218,157) -- (218,188)
+            (31,63) -- (9,63) (31,155) -- (9,155);
+\draw[dim] (34,182) -- (218,182) node[midway,below=1pt] {$2a$};
+\draw[dim] (16,63) -- (16,155) node[midway,left=2pt] {$2b$};
+\node[below right] at (frontO) {$O$};
+\draw[proj] (frontA |- frontO) -- (frontA) -- (frontO |- frontA);
+% Side view. The hatching continues towards negative d, within the viewport.
 \begin{scope}
-  \clip (278,59) rectangle (367,159);
-  \pgfseteorule\clip (274,55) rectangle (369,161) (314,78) circle (10pt);
+  \clip (278,63) rectangle (367,155);
+  \pgfseteorule\clip (274,55) rectangle (369,161) ($(sideA)+(-6,-6)$) circle (10pt);
   \foreach \x in {175,182,...,371} \draw[line width=.25pt] (\x,159) -- ++(100,-100);
 \end{scope}
-\draw[proj] (274,59) -- (451,59) (274,159) -- (451,159);
+\draw[proj] (274,63) -- (451,63) (274,155) -- (451,155);
 \draw[axis] (268,109) -- (464,109) node[right=2pt] {$d$};
 \draw[axis] (367,175) -- (367,17) node[above=1pt] {$v$};
-\draw[line width=1.2pt] (367,59) -- (367,159);
-\draw[proj] (320,37) -- (320,79);
-\fill (320,84) circle(2.4pt);\node at (312,77) {$A$};
-\node[marker,label=above right:$B$] at (416,136) {};
-\node[marker,label=above right:$C$] at (320,34) {};
+\draw[line width=1.2pt] (367,63) -- (367,155);
+\draw[proj,shorten <=3pt,shorten >=4pt] (sideC) -- (sideA);
 \node[below right] at (367,109) {$O$};
-\node[anchor=west] at (375,50) {$v=b$};
-\node[anchor=west] at (375,169) {$v=-b$};
+\node[anchor=west] at (375,54) {$v=b$};
+\node[anchor=west] at (375,165) {$v=-b$};
 \node[below] at (367,182) {$d=0$};
-\node at (122,219) {\textbf{(a)} Frame coordinates};
-\node at (367,219) {\textbf{(b)} Side view for $|u|\leq a$};
+\foreach \view in {front,side}{
+  \fill (\view A) circle(2.4pt);
+  \node at ($(\view A)+(-8,-7)$) {$A$};
+  \node[marker,label=above right:$B$] at (\view B) {};
+  \node[marker,label=above right:$C$] at (\view C) {};
+}
+\node at (126,219) {\textbf{(a)} Front view $(u,v)$};
+\node at (367,219) {\textbf{(b)} Side view $(d,v)$};
 \end{tikzpicture}
 \end{document}

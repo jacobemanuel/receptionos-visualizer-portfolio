@@ -1,6 +1,7 @@
 // CPU harness for the exact HLSL fragment block in Window.hlsl.
 #include <cmath>
 #include <iostream>
+#include <string>
 
 struct float2 {
     float x, y;
@@ -14,11 +15,13 @@ float dot(float3 a, float3 b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
 float length(float3 v) { return std::sqrt(dot(v, v)); }
 float step(float edge, float x) { return x >= edge ? 1.f : 0.f; }
 
+constexpr float3 centre{4,5,6};
+
 bool discarded(Fragment input, float enabled = 1, float3 normal = {0,0,1},
                float3 right = {1,0,0}, float3 up = {0,1,0}) {
     using std::abs;
     const float _ClipEnabled = enabled;
-    const Axis _ClippingPlanePos{{4,5,6}}, _ClippingPlaneNorm{normal};
+    const Axis _ClippingPlanePos{centre}, _ClippingPlaneNorm{normal};
     const Axis _ClippingPlaneRight{right}, _ClippingPlaneUp{up};
     const float2 _ClippingPlaneHalfSize{2,1};
     bool cut = false;
@@ -29,7 +32,7 @@ bool discarded(Fragment input, float enabled = 1, float3 normal = {0,0,1},
 
 int main() {
     int checks = 0, failures = 0;
-    auto check = [&](const char* name, bool actual, bool expected) {
+    auto check = [&](const std::string& name, bool actual, bool expected) {
         ++checks;
         if (actual != expected) {
             std::cerr << "Failed: " << name << '\n';
@@ -54,6 +57,24 @@ int main() {
     check("rotated inside", turned({3,5,7}), true);
     check("rotated outside", turned({3,5,9}), false);
     check("rotated positive depth", turned({5,5,5}), false);
+
+    // The points in media/window-mask.tex. A and C have equal depth and different heights.
+    // The viewer uses -forward as its normal. Check the same local points
+    // in the original frame and after a quarter turn about Y.
+    struct Sample { const char* name; float u, v, d; bool cut; };
+    constexpr Sample diagram[] = {
+        {"A", -1,     0.5f, -1, true},
+        {"B",  1,    -0.5f,  1, false},
+        {"C",  0.5f,  1.5f, -1, false},
+    };
+    for (const auto& p : diagram) {
+        const float3 front{centre.x + p.u, centre.y + p.v, centre.z - p.d};
+        const float3 side {centre.x + p.d, centre.y + p.v, centre.z + p.u};
+        const bool frontCut = discarded({front}, 1, {0,0,-1});
+        const bool sideCut = discarded({side}, 1, {1,0,0}, {0,0,1});
+        check(std::string(p.name) + " in the original frame", frontCut, p.cut);
+        check(std::string(p.name) + " after rotation", sideCut, p.cut);
+    }
     std::cout << checks << " checks, " << failures << " failures\n";
     return failures ? 1 : 0;
 }
