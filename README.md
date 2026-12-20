@@ -26,13 +26,13 @@ A plane on its own would cut across the entire face. I limited the cut to a wind
 
 ![SwiftUI sends commands through an Objective-C++ bridge to a shared Unity scene. Unity handles the meshes, surface queries and hand input, sends state back to the windows and renders on Metal.](media/architecture.svg)
 
-The SwiftUI windows share one Unity scene. They send commands across a native bridge and read back the state of the scene. When I close one tool and open another, the scan should stay in place even if the windows report those events out of order. I isolated that timing problem in a [Swift example](code/scene-lifecycle).
+The SwiftUI windows share one Unity scene. The native bridge sends commands as JSON through `UnitySendMessage`. Unity sends the scene state back through `NotificationCenter`. I keep the scene running when one window closes before the next opens. The [Swift example](code/scene-lifecycle) reproduces that timing problem.
 
 ### What the shader does
 
 When the dentist moves the frame, I send its position, axes and size to the selected materials. The face shader discards a fragment only if it falls inside the rectangle and on the cut side of the plane. The jaw shows through. The triangles stay intact.
 
-I wrote the [clipping block in HLSL](code/cross-section/Window.hlsl). I also rebuilt it as a [Unity Shader Graph subgraph](code/cross-section) so you can inspect the nodes or try it on your own mesh.
+The [section drawing](code/cross-section) shows which points survive the cut. I wrote the [original mask in HLSL](code/cross-section/Window.hlsl) and rebuilt it as a [Unity Sub Graph](code/cross-section/WindowMask.shadersubgraph) you can use on your own mesh.
 
 ### Where the colour comes from
 

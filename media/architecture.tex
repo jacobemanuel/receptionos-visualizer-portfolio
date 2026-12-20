@@ -1,0 +1,62 @@
+% Monochrome component diagram. All coordinates in pt.
+\documentclass[tikz,border=5pt]{standalone}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,
+  every node/.style={inner sep=0pt,font=\normalsize},
+  unit/.style={draw,line width=.55pt,minimum height=23pt,align=center},
+  wire/.style={line width=.55pt,-{Stealth[length=4.2pt,width=3.7pt]}},
+  bus/.style={line width=.5pt},
+  divide/.style={line width=.34pt,dash pattern=on 2.3pt off 2.8pt},
+  small/.style={font=\small}, region/.style={align=left,anchor=west,font=\small\scshape}]
+\path[use as bounding box] (0,0) rectangle (486,302);
+\node[region] at (0,29) {Native\\windows};
+\node[unit,minimum width=108pt] (lib) at (131,29) {Case library};
+\node[unit,minimum width=142pt] (br) at (280,29) {SwiftUI viewer bridge};
+\node[unit,minimum width=108pt] (ui) at (429,29) {Tool windows};
+\draw[bus] (lib.east) -- (br.west) (br.east) -- (ui.west);
+
+\draw[divide] (0,56) -- (486,56) (0,97) -- (486,97);
+\node[region] at (0,76.5) {Objective-C++};
+\draw[wire] (233,40.5) -- (233,113.5);
+\draw[wire] (327,113.5) -- (327,40.5);
+\node[anchor=east,small,align=right] at (225,76.5) {Commands\\\texttt{UnitySendMessage}};
+\node[anchor=west,small,align=left] at (335,76.5) {Scene state\\\texttt{NotificationCenter}};
+
+\node[region] at (0,125) {Unity\\C\#};
+\node[unit,minimum width=108pt] (imp) at (131,125) {Scan importer};
+\node[unit,minimum width=142pt] (view) at (280,125) {\texttt{DentalViewerApp}};
+\node[unit,minimum width=108pt] (pinch) at (429,125) {Hand input};
+\draw[wire] (imp.east) -- (view.west);
+\draw[wire] (pinch.west) -- (view.east);
+\node[unit,minimum width=108pt] (mesh) at (131,201) {Mesh data};
+\node[unit,minimum width=142pt] (tools) at (280,201) {Transforms and tools};
+\node[unit,minimum width=108pt] (bvh) at (429,201) {Surface BVH};
+\draw[wire] (imp.south) -- (mesh.north);
+\draw[wire] (view.south) -- (tools.north);
+\draw[wire] (bvh.north) -- (pinch.south);
+\draw[wire] (bvh.west) -- (tools.east);
+% The two signals cross without joining.
+\fill (131,174) circle (1.3pt);
+\draw[bus] (131,174) -- (277.2,174);
+\draw[wire] (282.8,174) -- (394,174) -- (394,189.5);
+\node[small,anchor=south] at (213,171) {Triangles};
+\node[small,anchor=west] at (137,151) {PLY, UVs, RGB};
+\node[small,anchor=west] at (286,151) {Selection};
+\node[small,anchor=east] at (423,151) {Closest point};
+
+\draw[divide] (0,229) -- (486,229);
+\node[region] at (0,284) {Metal\\URP};
+\node[unit,minimum width=165pt] (vs) at (159.5,284) {Vertex shader};
+\node[unit,minimum width=165pt] (fs) at (400.5,284) {Fragment shader};
+\draw[wire] (vs.east) -- (fs.west);
+\node[small] at (280,274) {Varyings};
+\draw[wire] (131,212.5) -- (131,272.5);
+\node[small,align=left,anchor=west] at (136,250) {Vertices and\\colour lookup};
+\draw[wire] (257,212.5) -- (257,241) -| (226,272.5);
+
+\node[small,anchor=west] at (231,258) {Matrices};
+\draw[wire] (304,212.5) -- (304,241) -| (356,272.5);
+\node[small,align=left,anchor=west] at (362,252) {Window axes,\\centre and size};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,47 @@
+% The same three points, viewed along the normal and along the right axis.
+\documentclass[tikz,border=5pt]{standalone}
+\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=-1pt,
+  every node/.style={inner sep=1pt},
+  edge/.style={line width=.75pt},
+  axis/.style={line width=.4pt,-{Stealth[length=4pt,width=3pt]}},
+  proj/.style={line width=.34pt,dash pattern=on 2.8pt off 2.2pt},
+  dim/.style={line width=.35pt,{Stealth[length=3.5pt,width=3pt]}-{Stealth[length=3.5pt,width=3pt]}},
+  marker/.style={circle,draw,line width=.6pt,inner sep=0,minimum size=4pt}]
+\path[use as bounding box] (0,0) rectangle (476,240);
+% Local right and up components. The half extents are a,b.
+\draw[edge] (39,59) rectangle (205,159);
+\draw[axis] (23,109) -- (225,109) node[right=2pt] {$u$};
+\draw[axis] (122,175) -- (122,17) node[above=1pt] {$v$};
+\draw[proj] (39,161) -- (39,188) (205,161) -- (205,188)
+            (36,59) -- (9,59) (36,159) -- (9,159);
+\draw[dim] (39,182) -- (205,182) node[midway,below=1pt] {$2a$};
+\draw[dim] (16,59) -- (16,159) node[midway,left=2pt] {$2b$};
+\node[below right] at (122,109) {$O$};
+\draw[proj] (80,84) -- (80,109) (80,84) -- (122,84);
+\fill (80,84) circle(2.4pt);\node at (72,77) {$A$};
+\node[marker,label=above right:$B$] at (171,136) {};
+\node[marker,label=above right:$C$] at (161,34) {};
+% View from the side. The hatched area is discarded.
+\begin{scope}
+  \clip (278,59) rectangle (367,159);
+  \pgfseteorule\clip (274,55) rectangle (369,161) (314,78) circle (10pt);
+  \foreach \x in {175,182,...,371} \draw[line width=.25pt] (\x,159) -- ++(100,-100);
+\end{scope}
+\draw[proj] (274,59) -- (451,59) (274,159) -- (451,159);
+\draw[axis] (268,109) -- (464,109) node[right=2pt] {$d$};
+\draw[axis] (367,175) -- (367,17) node[above=1pt] {$v$};
+\draw[line width=1.2pt] (367,59) -- (367,159);
+\draw[proj] (320,37) -- (320,79);
+\fill (320,84) circle(2.4pt);\node at (312,77) {$A$};
+\node[marker,label=above right:$B$] at (416,136) {};
+\node[marker,label=above right:$C$] at (320,34) {};
+\node[below right] at (367,109) {$O$};
+\node[anchor=west] at (375,50) {$v=b$};
+\node[anchor=west] at (375,169) {$v=-b$};
+\node[below] at (367,182) {$d=0$};
+\node at (122,219) {\textbf{(a)} Frame coordinates};
+\node at (367,219) {\textbf{(b)} Side view for $|u|\leq a$};
+\end{tikzpicture}
+\end{document}

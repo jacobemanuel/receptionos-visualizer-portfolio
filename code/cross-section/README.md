@@ -8,11 +8,15 @@ I use a rectangular window to reveal the teeth and jaw under a face scan. Moving
 
 ![Front and side views of the window. Point A is inside the frame at negative depth and is discarded. B is inside with positive depth. C is outside. Both B and C stay.](../../media/window-mask.svg)
 
+In (a), the frame has width $2a$ and height $2b$. In (b), the hatched region marks the side that gets cut inside the frame. Only **A** disappears. **B** is on the other side of the plane. **C** has the same depth as **A** but lies above the frame.
+
 ## What the app runs
 
 The application uses a hand-written Unity URP shader. The controller sends the frame centre, three directions and two half extents to the materials that should respond to the window. To show the jaw through the cheek, I apply the cut to the face and leave the jaw visible.
 
-For a fragment at world position `P`, I subtract the window centre `C`. Dot products with the right, up and normal vectors give its coordinates in the frame. The first two say whether it lies inside the rectangle. The last gives its signed depth.
+For a fragment at world position `P`, I subtract the window centre `C`. Dot products with the right, up and normal vectors give its coordinates in the frame. Call those coordinates $u$, $v$ and $d$. When clipping is active, the shader discards the fragment if all three conditions hold.
+
+$$|u| \le a, \qquad |v| \le b, \qquad d < 0.$$
 
 ```hlsl
 if (_ClipEnabled > 0.5 && length(_ClippingPlaneNorm.xyz) > 0.1)
